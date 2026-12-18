@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối chiếu HĐ đầu vào AMISS và EF</title>
+<meta name="claude:search" content="Công cụ đối chiếu hóa đơn đầu vào giữa bảng kê AMISS và phần mềm kế toán EF. Người dùng kéo thả hai file Excel, trang tự chuẩn hóa dữ liệu, so 5 tiêu chí số HĐ, ngày, MST, doanh số, thuế GTGT và xuất báo cáo Excel nhiều sheet. Giao diện nền hồng nhạt kiểu bàn đồ họa báo chí, có thẻ số liệu, thanh tiến độ theo tiêu chí và bảng lọc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5f5a,#b9aba4);--teal:light-dark(#0d7680,#4fb8c2);--claret:light-dark(#990f3d,#ff7aa3);--line:light-dark(#e9c5bb,#44352f);--ok:light-dark(#1e7b34,#6fd08a);--warn:light-dark(#7f6000,#f0c75e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:36px 0 12px}
+p.lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
+.drops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.drops{grid-template-columns:minmax(0,1fr)}}
+.drop{position:relative;border:2px dashed var(--teal);border-radius:14px;background:var(--card);padding:26px 22px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:6px;cursor:pointer;transition:background .15s}
+.drop.over{background:light-dark(#d6f0f2,#16353a)}
+.drop.done{border-style:solid}
+.drop b{font-size:22px;font-weight:800}
+.drop .sub{color:var(--mute);font-size:14px}
+.drop .file{font-weight:600;color:var(--teal);overflow-wrap:anywhere}
+.drop .tag{position:absolute;top:14px;right:16px;font-size:13px;font-weight:600;color:#fff;background:var(--teal);border-radius:99px;padding:2px 10px}
+.drop.err{border-color:var(--claret)}.drop.err .file{color:var(--claret)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 0}
+button{font:600 16px "Libre Franklin",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+label.tol{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
+label.tol input{width:84px;font:16px inherit;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.msg{margin-top:14px;font-size:15px}.msg.err{color:var(--claret);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;cursor:pointer;border:2px solid transparent}
+.kpi.on{border-color:var(--teal)}
+.kpi .n{font-size:34px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi.bad .n{color:var(--claret)}.kpi.good .n{color:var(--ok)}.kpi.only .n{color:var(--warn)}
+.headline{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.2;margin:28px 0 6px;max-width:30ch}
+.warns{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.warns li{background:light-dark(#fff0c2,#3a3015);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;font-size:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.crit{display:grid;gap:10px}
+.crit .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.track{height:14px;border-radius:7px;background:var(--claret);overflow:hidden}
+.track i{display:block;height:100%;background:var(--teal)}
+.crit .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card);position:sticky;top:0;z-index:1}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bal td:first-child{font-weight:600}.bal tr:last-child td{font-weight:800;border-top:2px solid var(--ink)}
+.neg{color:var(--claret)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tabs button{min-height:40px;padding:0 14px;font-size:15px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.tools input{flex:1 1 260px;font:16px inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tblwrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tblwrap table{min-width:1500px}
+.tblwrap td:first-child{min-width:170px}
+.c-ok{color:var(--ok);font-weight:600}.c-bad{color:#fff;background:var(--claret);font-weight:700;text-align:center}
+td.c{text-align:center}
+.res-khop{color:var(--ok);font-weight:600}.res-lech{color:var(--claret);font-weight:700}.res-only{color:var(--warn);font-weight:700}
+.side{color:var(--mute);font-size:12px;display:block}
+.pager{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+.pager button{min-height:40px;font-size:14px;padding:0 12px}
+.hidden{display:none!important}
+footer{margin-top:40px;font-size:13px;color:var(--mute);max-width:80ch}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Đối chiếu hóa đơn đầu vào AMISS và EF</h1>
+  <p class="lead">Kéo thả bảng kê hóa đơn mua vào xuất từ AMISS (.xlsx) và từ phần mềm EF (.xls). Trang so từng hóa đơn theo 5 tiêu chí: số HĐ, ngày HĐ, MST, doanh số, thuế GTGT, rồi cho tải báo cáo Excel. File được xử lý ngay trên máy anh chị, không gửi lên đâu cả.</p>
+
+  <section class="drops">
+    <label class="drop" id="dropA"><span class="tag">AMISS</span><b>Bảng kê AMISS</b><span class="sub">Kéo file vào đây hoặc bấm để chọn (.xlsx, .xls)</span><span class="file" id="nameA"></span><input type="file" multiple id="fileA" accept=".xlsx,.xls,.xlsm"></label>
+    <label class="drop" id="dropE"><span class="tag">EF</span><b>Bảng kê EF</b><span class="sub">Kéo file vào đây hoặc bấm để chọn (.xls, .xlsx)</span><span class="file" id="nameE"></span><input type="file" multiple id="fileE" accept=".xlsx,.xls,.xlsm"></label>
+  </section>
+  <div class="bar">
+    <button id="run" disabled>Đối chiếu</button>
+    <label class="tol">Dung sai tiền ± <input type="number" id="tol" min="0" step="1" value="1"> đồng</label>
+    <button class="ghost hidden" id="dl">Tải báo cáo Excel</button>
+    <button class="ghost hidden" id="reset">Làm lại</button>
+  </div>
+  <div class="msg" id="msg">Có thể thả cả 2 file cùng lúc vào một ô: trang tự nhận file nào là AMISS, file nào là EF.</div>
+
+  <section id="out" class="hidden">
+    <p class="headline" id="headline"></p>
+    <div class="kpis" id="kpis"></div>
+    <ul class="warns" id="warns"></ul>
+
+    <div class="grid2">
+      <div>
+        <h2>Kết quả theo tiêu chí</h2>
+        <div class="crit" id="crit"></div>
+        <p class="side" id="hows" style="margin-top:12px;font-size:14px"></p>
+      </div>
+      <div>
+        <h2>Cân đối tổng (AMISS − EF)</h2>
+        <div class="scroll"><table class="bal" id="bal"></table></div>
+      </div>
+    </div>
+
+    <h2>Chi tiết từng hóa đơn</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools"><input id="q" type="search" placeholder="Tìm số HĐ, MST, tên NCC, ghi chú…"><span id="count" class="side"></span></div>
+    <div class="tblwrap"><table id="tbl"></table></div>
+    <div class="pager" id="pager"></div>
+
+    <details>
+      <summary>Nguyên tắc đối chiếu</summary>
+      <ul id="rules"></ul>
+    </details>
+  </section>
+
+  <footer>Trang dùng thư viện SheetJS (xlsx-js-style 1.2.0) để đọc, ghi Excel ngay trong trình duyệt. Tên NCC bên EF được chuyển từ font TCVN3 sang Unicode, chỉ để tham khảo, không dùng để chấm khớp.</footer>
+</main>
+
+<script src="vendor/xlsx.bundle.js"></script>
+<script src="core.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const D = window.DoiChieu;
+  const state = { A: null, E: null, R: null, tab: 'all', page: 0, q: '' };
+  const PAGE = 150;
+  const fN = n => n == null || n === '' ? '' : Math.round(n).toLocaleString('vi-VN');
+  const fM = n => { const a = Math.abs(n); return (n < 0 ? '−' : '') + (a >= 1e9 ? (a / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ' : a >= 1e6 ? (a / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' triệu' : Math.round(a).toLocaleString('vi-VN') + 'đ'); };
+
+  function msg(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
+
+  async function load(file, hint) {
+    if (!window.XLSX) { msg('Chưa tải được thư viện đọc Excel. Kiểm tra mạng rồi tải lại trang.', true); return; }
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const f = D.readFile(XLSX, buf, file.name);
+      // Tự nhận loại file: có cột "Trạng thái hóa đơn" là AMISS, còn lại là EF
+      const side = f.src === 'AMISS' ? 'A' : 'E';
+      state[side] = f;
+      if (side !== hint) msg(`Đã nhận "${file.name}" là file ${f.src} và đặt vào đúng ô.`);
+      else msg(`Đã đọc ${f.rows.length} hóa đơn từ "${file.name}".`);
+    } catch (e) {
+      const el = hint === 'A' ? $('dropA') : $('dropE');
+      el.classList.add('err');
+      (hint === 'A' ? $('nameA') : $('nameE')).textContent = file.name + ': ' + (e.message || e);
+      msg('Không đọc được file. ' + (e.message || e), true);
+      return;
+    }
+    paintDrops();
+  }
+  function paintDrops() {
+    for (const [s, d, n] of [['A', 'dropA', 'nameA'], ['E', 'dropE', 'nameE']]) {
+      const f = state[s];
+      $(d).classList.toggle('done', !!f); $(d).classList.remove('err');
+      $(n).textContent = f ? `${f.fileName} · ${f.rows.length} HĐ` + (f.period ? ` · ${D.periodLabel(f.period)}` : '') : '';
+    }
+    $('run').disabled = !(state.A && state.E);
+  }
+  async function handleFiles(files, hint) {
+    for (const f of files) await load(f, hint);
+    if (state.A && state.E) run();
+  }
+  for (const [s, d, i] of [['A', 'dropA', 'fileA'], ['E', 'dropE', 'fileE']]) {
+    const el = $(d);
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); handleFiles([...e.dataTransfer.files], s); });
+    $(i).addEventListener('change', e => { handleFiles([...e.target.files], s); e.target.value = ''; });
+  }
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('drop', e => e.preventDefault());
+
+  function run() {
+    const tol = Math.max(0, Number($('tol').value) || 0);
+    try { state.R = D.compare(state.A, state.E, { tol }); }
+    catch (e) { msg('Lỗi khi đối chiếu: ' + (e.message || e), true); return; }
+    state.tab = 'all'; state.page = 0;
+    render();
+    $('out').classList.remove('hidden'); $('dl').classList.remove('hidden'); $('reset').classList.remove('hidden');
+    msg(`Đã đối chiếu ${state.A.rows.length} HĐ AMISS với ${state.E.rows.length} HĐ EF, dung sai ±${tol}đ.`);
+  }
+  $('run').addEventListener('click', run);
+  $('tol').addEventListener('change', () => { if (state.R) run(); });
+  $('reset').addEventListener('click', () => {
+    state.A = state.E = state.R = null; paintDrops();
+    ['out', 'dl', 'reset'].forEach(i => $(i).classList.add('hidden')); msg('Chọn 2 file mới để đối chiếu.');
+  });
+
+  const TABS = [
+    ['all', 'Tất cả', () => true],
+    ['lech', 'Lệch tiêu chí', l => l.kind === 'lech'],
+    ['onlyA', 'Chỉ có ở AMISS', l => l.kind === 'onlyA'],
+    ['onlyE', 'Chỉ có ở EF', l => l.kind === 'onlyE'],
+    ['khop', 'Khớp đủ', l => l.kind === 'khop'],
+    ['ncc', 'Theo nhà cung cấp', null]
+  ];
+
+  function render() {
+    const R = state.R, b = R.balance;
+    const cnt = k => R.lines.filter(l => l.kind === k).length;
+    const P = D.periodLabel(R.period);
+    $('headline').textContent = `${P ? P + ': ' : ''}${cnt('khop')} hóa đơn khớp đủ, ${cnt('lech') + cnt('onlyA') + cnt('onlyE')} hóa đơn cần kiểm tra. Doanh số AMISS ${b[4].dsA >= b[4].dsE ? 'cao' : 'thấp'} hơn EF ${fM(Math.abs(b[4].dsA - b[4].dsE))}.`;
+    const K = [['khop', 'Khớp đủ 5 tiêu chí', 'good'], ['lech', 'Ghép được nhưng lệch', 'bad'], ['onlyA', 'Chỉ có ở AMISS', 'only'], ['onlyE', 'Chỉ có ở EF', 'only']];
+    $('kpis').innerHTML = `<div class="kpi" data-t="all"><div class="n">${R.nPairs}</div><div class="l">Cặp HĐ ghép được</div></div>` +
+      K.map(([k, l, c]) => `<div class="kpi ${c}" data-t="${k}"><div class="n">${cnt(k)}</div><div class="l">${l}</div></div>`).join('');
+    $('kpis').querySelectorAll('.kpi').forEach(el => el.addEventListener('click', () => { state.tab = el.dataset.t; state.page = 0; drawTable(); $('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    $('warns').innerHTML = R.warns.map(w => `<li>${esc(w)}</li>`).join('');
+    const circ = ['①', '②', '③', '④', '⑤'];
+    $('crit').innerHTML = R.crit.map((c, i) => `<div class="row"><span>${circ[i]} ${esc(c.name)}</span><span class="track" title="${c.ok} khớp, ${c.bad} lệch"><i style="width:${R.nPairs ? (c.ok / R.nPairs * 100).toFixed(2) : 0}%"></i></span><span>${c.ok} · <b class="neg">${c.bad}</b></span></div>`).join('');
+    $('hows').textContent = 'Cách ghép: ' + Object.keys(R.hows).sort().map(k => `${k} (${R.hows[k]})`).join(', ') + '. Thanh xanh là khớp, đỏ là lệch.';
+    const d = (x, y) => { const v = x - y; return `<td class="n${Math.abs(v) > R.tol ? ' neg' : ''}">${fN(v)}</td>`; };
+    $('bal').innerHTML = `<thead><tr><th>Nhóm</th><th class="n">HĐ AMISS</th><th class="n">HĐ EF</th><th class="n">Doanh số AMISS</th><th class="n">Doanh số EF</th><th class="n">Chênh DS</th><th class="n">Chênh thuế</th></tr></thead><tbody>` +
+      b.map(x => `<tr><td>${esc(x.label.replace(/^\d\. /, ''))}</td><td class="n">${x.nA}</td><td class="n">${x.nE}</td><td class="n">${fN(x.dsA)}</td><td class="n">${fN(x.dsE)}</td>${d(x.dsA, x.dsE)}${d(x.thA, x.thE)}</tr>`).join('') + '</tbody>';
+    $('rules').innerHTML = [
+      `Dung sai tiền ±${R.tol}đ (do làm tròn). Chênh lệch tính bằng AMISS − EF.`,
+      'Số HĐ so sánh sau khi bỏ số 0 đầu (00000068 = 68). Hai HĐ trùng số của 2 NCC khác nhau được phân biệt bằng MST.',
+      'MST chỉ khác mã chi nhánh (VD 0100111289-008 và 0100111289-00) tính là khớp, có ghi chú.',
+      'Thứ tự ghép: (1) MST + Số HĐ; (2) Số HĐ + Doanh số khi MST khác; (3) MST + Doanh số + Thuế khi số HĐ khác, chỉ khi duy nhất; (4) Số HĐ + Ngày, chỉ khi duy nhất.',
+      'Tự giải thích lệch tiền khi EF tách 1 HĐ thành nhiều dòng, hoặc AMISS tách HĐ điều chỉnh mà EF gộp vào HĐ gốc.'
+    ].map(x => `<li>${esc(x)}</li>`).join('');
+    drawTable();
+  }
+
+  function drawTable() {
+    const R = state.R;
+    $('tabs').innerHTML = TABS.map(([k, l, f]) => `<button data-t="${k}" class="${state.tab === k ? 'on' : ''}">${l} (${f ? R.lines.filter(f).length : R.suppliers.length})</button>`).join('');
+    $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.t; state.page = 0; drawTable(); }));
+    $('kpis').querySelectorAll('.kpi').forEach(el => el.classList.toggle('on', el.dataset.t === state.tab));
+    const q = state.q.trim().toLowerCase();
+    if (state.tab === 'ncc') {
+      let rows = R.suppliers;
+      if (q) rows = rows.filter(o => (o.mst + ' ' + o.ten).toLowerCase().includes(q));
+      const page = rows.slice(state.page * PAGE, (state.page + 1) * PAGE);
+      $('tbl').style.minWidth = '900px';
+      $('tbl').innerHTML = `<thead><tr><th>MST gốc</th><th>Tên NCC</th><th class="n">HĐ AMISS</th><th class="n">HĐ EF</th><th class="n">Doanh số AMISS</th><th class="n">Doanh số EF</th><th class="n">Chênh DS</th><th class="n">Chênh thuế</th></tr></thead><tbody>` +
+        page.map(o => `<tr><td>${esc(o.mst)}</td><td>${esc(o.ten)}</td><td class="n">${o.nA}</td><td class="n">${o.nE}</td><td class="n">${fN(o.dsA)}</td><td class="n">${fN(o.dsE)}</td><td class="n${Math.abs(o.dds) > R.tol ? ' neg' : ''}">${fN(o.dds)}</td><td class="n${Math.abs(o.dth) > R.tol ? ' neg' : ''}">${fN(o.dth)}</td></tr>`).join('') + '</tbody>';
+      return pager(rows.length);
+    }
+    const f = TABS.find(t => t[0] === state.tab)[2];
+    let rows = R.lines.filter(f);
+    if (q) rows = rows.filter(l => [l.result, l.a && l.a.so, l.e && l.e.so, l.a && l.a.mst, l.e && l.e.mst, l.a && l.a.ten, l.e && l.e.ten, l.notes.join(' ')].join(' ').toLowerCase().includes(q));
+    const page = rows.slice(state.page * PAGE, (state.page + 1) * PAGE);
+    const cls = l => l.kind === 'khop' ? 'res-khop' : l.kind === 'lech' ? 'res-lech' : 'res-only';
+    const cc = (l, k) => !l.c ? '<td class="c side">—</td>' : l.c[k] ? '<td class="c c-ok">✓</td>' : '<td class="c c-bad">Lệch</td>';
+    const side = (x, k) => x ? esc(x[k]) : '';
+    $('tbl').style.minWidth = '';
+    $('tbl').innerHTML = `<thead><tr><th>Kết quả</th><th>Số HĐ<span class="side">AMISS / EF</span></th><th>Ngày<span class="side">AMISS / EF</span></th><th>Người bán</th><th>MST<span class="side">AMISS / EF</span></th><th class="n">Doanh số<span class="side">AMISS / EF</span></th><th class="n">Thuế GTGT<span class="side">AMISS / EF</span></th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th class="n">Chênh DS</th><th class="n">Chênh thuế</th><th>Ghi chú</th></tr></thead><tbody>` +
+      page.map(l => `<tr><td class="${cls(l)}">${esc(l.result)}<span class="side">${esc(l.how)}</span></td>` +
+        `<td>${side(l.a, 'so')}<span class="side">${side(l.e, 'so')}</span></td>` +
+        `<td>${l.a ? D.fmtDate(l.a.ngay) : ''}<span class="side">${l.e ? D.fmtDate(l.e.ngay) : ''}</span></td>` +
+        `<td style="min-width:240px">${side(l.a, 'ten')}<span class="side">${side(l.e, 'ten')}</span></td>` +
+        `<td>${side(l.a, 'mst')}<span class="side">${side(l.e, 'mst')}</span></td>` +
+        `<td class="n">${l.a ? fN(l.a.ds) : ''}<span class="side">${l.e ? fN(l.e.ds) : ''}</span></td>` +
+        `<td class="n">${l.a ? fN(l.a.thue) : ''}<span class="side">${l.e ? fN(l.e.thue) : ''}</span></td>` +
+        [0, 1, 2, 3, 4].map(k => cc(l, k)).join('') +
+        `<td class="n${Math.abs(l.dds) > R.tol ? ' neg' : ''}">${fN(l.dds)}</td><td class="n${Math.abs(l.dthue) > R.tol ? ' neg' : ''}">${fN(l.dthue)}</td>` +
+        `<td style="min-width:280px">${esc(l.notes.join('; '))}</td></tr>`).join('') + '</tbody>';
+    pager(rows.length);
+  }
+  function pager(n) {
+    const pages = Math.ceil(n / PAGE) || 1;
+    $('count').textContent = `${n} dòng`;
+    $('pager').innerHTML = pages > 1 ? `<button class="ghost" id="prev" ${state.page ? '' : 'disabled'}>Trang trước</button><span>Trang ${state.page + 1}/${pages}</span><button class="ghost" id="next" ${state.page < pages - 1 ? '' : 'disabled'}>Trang sau</button>` : '';
+    if (pages > 1) {
+      $('prev').addEventListener('click', () => { state.page--; drawTable(); });
+      $('next').addEventListener('click', () => { state.page++; drawTable(); });
+    }
+  }
+  $('q').addEventListener('input', e => { state.q = e.target.value; state.page = 0; drawTable(); });
+
+  // Tải Excel: dùng quyền tải file của Claude nếu có, không thì tải trực tiếp (khi chạy trên hosting riêng)
+  let downloads = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+  $('dl').addEventListener('click', async () => {
+    const R = state.R; if (!R) return;
+    const wb = D.buildWorkbook(XLSX, R);
+    const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const P = (D.periodLabel(R.period) || 'ky').replace(/\//g, '-');
+    const filename = `Doi chieu HD dau vao ${P} AMISS vs EF.xlsx`;
+    if (downloads) {
+      try { await downloads.save({ filename, data: new Uint8Array(data) }); msg('Đã lưu ' + filename); return; }
+      catch (e) { msg('Không lưu được file: ' + (e.message || e), true); return; }
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      msg('Đã tạo file ' + filename + '. Nếu trình duyệt không tải về, hãy mở trang ở bản cài trên hosting riêng.');
+    } catch (e) { msg('Trình duyệt chặn tải file: ' + (e.message || e), true); }
+  });
+
+  addEventListener('claude:export', e => {
+    if (!state.R) return;
+    e.detail.setRows('#tbl', state.R.lines.map(l => ({ 'Kết quả': l.result, 'Số HĐ AMISS': l.a ? l.a.so : '', 'Số HĐ EF': l.e ? l.e.so : '', 'MST AMISS': l.a ? l.a.mst : '', 'MST EF': l.e ? l.e.mst : '', 'Chênh DS': Math.round(l.dds), 'Chênh thuế': Math.round(l.dthue), 'Ghi chú': l.notes.join('; ') })));
+  });
+}
+</script>
+</body>
+</html>
