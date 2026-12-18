@@ -4,16 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đối chiếu HĐ đầu vào AMISS và EF</title>
-<meta name="claude:search" content="Công cụ đối chiếu hóa đơn đầu vào giữa bảng kê AMISS và phần mềm kế toán EF. Người dùng kéo thả hai file Excel, trang tự chuẩn hóa dữ liệu, so 5 tiêu chí số HĐ, ngày, MST, doanh số, thuế GTGT và xuất báo cáo Excel nhiều sheet. Giao diện nền hồng nhạt kiểu bàn đồ họa báo chí, có thẻ số liệu, thanh tiến độ theo tiêu chí và bảng lọc.">
+<meta name="claude:search" content="Trung tâm đối soát kế toán 2H. Công cụ đối chiếu hóa đơn đầu vào giữa bảng kê AMISS và phần mềm kế toán EF. Người dùng kéo thả hai file Excel, trang tự chuẩn hóa dữ liệu, so 5 tiêu chí số HĐ, ngày, MST, doanh số, thuế GTGT và xuất báo cáo Excel nhiều sheet. Giao diện kiểu dashboard có thanh menu bên trái chia khối, thẻ số liệu, thanh tiến độ theo tiêu chí và bảng lọc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5f5a,#b9aba4);--teal:light-dark(#0d7680,#4fb8c2);--claret:light-dark(#990f3d,#ff7aa3);--line:light-dark(#e9c5bb,#44352f);--ok:light-dark(#1e7b34,#6fd08a);--warn:light-dark(#7f6000,#f0c75e)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#14161a);--card:light-dark(#ffffff,#1f2228);--ink:light-dark(#1f2328,#eceef1);--mute:light-dark(#6b7280,#9aa1ad);--teal:light-dark(#c8372d,#ef6b5f);--claret:light-dark(#b3261e,#ff8a80);--line:light-dark(#e5e7eb,#2f343c);--soft:light-dark(#fdecea,#3a2220);--ok:light-dark(#1e7b34,#6fd08a);--warn:light-dark(#7f6000,#f0c75e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}
 main{max-width:none;margin:0;padding:24px clamp(12px,2vw,32px) 60px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 10px 20px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 8px 14px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:8px;background:#c8372d;color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px;flex:none}
+.brand b{display:block;font-size:14px;line-height:1.2}.brand small{color:var(--mute);font-size:12px}
+.blk{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.blk>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;font-size:15px;font-weight:500;cursor:pointer;color:var(--ink)}
+.blk>button:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.blk>button svg{flex:none}.blk>button .car{margin-left:auto;transition:transform .15s;color:var(--mute)}
+.blk.open>button{background:var(--soft);color:var(--teal)}.blk.open>button .car{transform:rotate(90deg);color:var(--teal)}
+.sub{display:none;padding:8px 8px 10px}.blk.open .sub{display:block}
+.grp{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em;padding:4px 8px 8px}
+.sub a{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.3}
+.sub a:hover{background:var(--bg)}.sub a.on{background:#c8372d;color:#fff;font-weight:600}
+.sub .soon{font-size:12px;color:var(--mute);padding:8px 12px}
+aside .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:8px}
+.menu-btn{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}aside .foot{display:none}aside .nav{display:none}aside.show .nav{display:flex;flex-direction:column;gap:10px}.menu-btn{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 14px;font-size:14px}}
+.nav{display:flex;flex-direction:column;gap:10px}
+.crumb{font-size:13px;color:var(--mute);margin:0 0 6px}
 h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 8px}
 h2{font-weight:800;font-size:24px;line-height:1.15;margin:36px 0 12px}
 p.lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
@@ -29,7 +49,7 @@ p.lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
 .drop.err{border-color:var(--claret)}.drop.err .file{color:var(--claret)}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 0}
-button{font:600 16px "Libre Franklin",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--teal)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
@@ -51,7 +71,7 @@ label.tol input{width:84px;font:16px inherit;min-height:44px;padding:0 10px;bord
 .crit{display:grid;gap:10px}
 .crit .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
 .track{height:14px;border-radius:7px;background:var(--claret);overflow:hidden}
-.track i{display:block;height:100%;background:var(--teal)}
+.track i{display:block;height:100%;background:var(--ok)}
 .crit .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -65,7 +85,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 .tools input{flex:1 1 260px;font:16px inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .tblwrap{max-height:calc(100vh - 140px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.tblwrap table{min-width:1250px}
+.tblwrap table{min-width:1150px}
 .tblwrap td:first-child{min-width:170px}
 .c-ok{color:var(--ok);font-weight:600}.c-bad{color:#fff;background:var(--claret);font-weight:700;text-align:center}
 td.c{text-align:center}
@@ -81,7 +101,24 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
+<div class="app">
+<aside id="side">
+  <div class="brand"><span class="logo">2H</span><div><b>Trung Tâm Vận Hành 2H</b><small>Đối soát kế toán</small></div><button class="ghost menu-btn" id="menuBtn" aria-expanded="false">Menu</button></div>
+  <nav class="nav" id="nav">
+    <div class="blk open" data-blk="doi-soat">
+      <button aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Đối soát kế toán</span><svg class="car" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l8 7-8 7z"/></svg></button>
+      <div class="sub">
+        <div class="grp">HÓA ĐƠN</div>
+        <a href="#hd-dau-vao" data-view="hd-dau-vao" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4h10M7 20h10M4 8l4 4-4 4M20 8l-4 4 4 4"/></svg><span>Đối chiếu HĐ đầu vào AMISS – EF</span></a>
+        <div class="soon">Các mục đối soát khác sẽ thêm vào khối này.</div>
+      </div>
+    </div>
+  </nav>
+  <div class="foot">Dữ liệu chỉ xử lý trên máy bạn, không gửi lên server.</div>
+</aside>
 <main>
+ <section class="view" id="view-hd-dau-vao">
+  <p class="crumb">Đối soát kế toán / Hóa đơn</p>
   <h1>Đối chiếu hóa đơn đầu vào AMISS và EF</h1>
   <p class="lead">Kéo thả bảng kê hóa đơn mua vào xuất từ AMISS (.xlsx) và từ phần mềm EF (.xls). Trang so từng hóa đơn theo 5 tiêu chí: số HĐ, ngày HĐ, MST, doanh số, thuế GTGT, rồi cho tải báo cáo Excel. File được xử lý ngay trên máy anh chị, không gửi lên đâu cả.</p>
 
@@ -126,8 +163,10 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
     </details>
   </section>
 
+  </section>
   <footer>Trang dùng thư viện SheetJS (xlsx-js-style 1.2.0) để đọc, ghi Excel ngay trong trình duyệt. Tên NCC bên EF được chuyển từ font TCVN3 sang Unicode, chỉ để tham khảo, không dùng để chấm khớp.</footer>
 </main>
+</div>
 
 <script src="vendor/xlsx.bundle.js"></script>
 <script src="core.js"></script>
@@ -221,7 +260,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
     $('warns').innerHTML = R.warns.map(w => `<li>${esc(w)}</li>`).join('');
     const circ = ['①', '②', '③', '④', '⑤'];
     $('crit').innerHTML = R.crit.map((c, i) => `<div class="row"><span>${circ[i]} ${esc(c.name)}</span><span class="track" title="${c.ok} khớp, ${c.bad} lệch"><i style="width:${R.nPairs ? (c.ok / R.nPairs * 100).toFixed(2) : 0}%"></i></span><span>${c.ok} · <b class="neg">${c.bad}</b></span></div>`).join('');
-    $('hows').textContent = 'Cách ghép: ' + Object.keys(R.hows).sort().map(k => `${k} (${R.hows[k]})`).join(', ') + '. Thanh xanh là khớp, đỏ là lệch.';
+    $('hows').textContent = 'Cách ghép: ' + Object.keys(R.hows).sort().map(k => `${k} (${R.hows[k]})`).join(', ') + '. Phần xanh là khớp, phần đỏ là lệch.';
     const d = (x, y) => { const v = x - y; return `<td class="n${Math.abs(v) > R.tol ? ' neg' : ''}">${fN(v)}</td>`; };
     $('bal').innerHTML = `<thead><tr><th>Nhóm</th><th class="n">HĐ AMISS</th><th class="n">HĐ EF</th><th class="n">Doanh số AMISS</th><th class="n">Doanh số EF</th><th class="n">Chênh DS</th><th class="n">Chênh thuế</th></tr></thead><tbody>` +
       b.map(x => `<tr><td>${esc(x.label.replace(/^\d\. /, ''))}</td><td class="n">${x.nA}</td><td class="n">${x.nE}</td><td class="n">${fN(x.dsA)}</td><td class="n">${fN(x.dsE)}</td>${d(x.dsA, x.dsE)}${d(x.thA, x.thE)}</tr>`).join('') + '</tbody>';
@@ -262,13 +301,13 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
       page.map(l => `<tr><td class="${cls(l)}">${esc(l.result)}<span class="side">${esc(l.how)}</span></td>` +
         `<td>${side(l.a, 'so')}<span class="side">${side(l.e, 'so')}</span></td>` +
         `<td>${l.a ? D.fmtDate(l.a.ngay) : ''}<span class="side">${l.e ? D.fmtDate(l.e.ngay) : ''}</span></td>` +
-        `<td style="min-width:240px">${side(l.a, 'ten')}<span class="side">${side(l.e, 'ten')}</span></td>` +
+        `<td style="min-width:200px">${side(l.a, 'ten')}<span class="side">${side(l.e, 'ten')}</span></td>` +
         `<td>${side(l.a, 'mst')}<span class="side">${side(l.e, 'mst')}</span></td>` +
         `<td class="n">${l.a ? fN(l.a.ds) : ''}<span class="side">${l.e ? fN(l.e.ds) : ''}</span></td>` +
         `<td class="n">${l.a ? fN(l.a.thue) : ''}<span class="side">${l.e ? fN(l.e.thue) : ''}</span></td>` +
         [0, 1, 2, 3, 4].map(k => cc(l, k)).join('') +
         `<td class="n${Math.abs(l.dds) > R.tol ? ' neg' : ''}">${fN(l.dds)}</td><td class="n${Math.abs(l.dthue) > R.tol ? ' neg' : ''}">${fN(l.dthue)}</td>` +
-        `<td style="min-width:280px">${esc(l.notes.join('; '))}</td></tr>`).join('') + '</tbody>';
+        `<td style="min-width:220px">${esc(l.notes.join('; '))}</td></tr>`).join('') + '</tbody>';
     pager(rows.length);
   }
   function pager(n) {
@@ -302,6 +341,22 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
       msg('Đã tạo file ' + filename + '. Nếu trình duyệt không tải về, hãy mở trang ở bản cài trên hosting riêng.');
     } catch (e) { msg('Trình duyệt chặn tải file: ' + (e.message || e), true); }
   });
+
+  // Thanh menu bên trái: khối gập/mở, mục theo #hash
+  document.querySelectorAll('.blk>button').forEach(b => b.addEventListener('click', () => {
+    const k = b.parentElement; k.classList.toggle('open'); b.setAttribute('aria-expanded', k.classList.contains('open'));
+  }));
+  $('menuBtn').addEventListener('click', () => { const s = $('side').classList.toggle('show'); $('menuBtn').setAttribute('aria-expanded', s); });
+  function route() {
+    const links = [...document.querySelectorAll('.sub a[data-view]')];
+    const want = location.hash.slice(1);
+    const cur = links.find(a => a.dataset.view === want) || links[0];
+    links.forEach(a => a.classList.toggle('on', a === cur));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + cur.dataset.view));
+    document.title = cur.textContent.trim() + ' · Đối soát kế toán 2H';
+    $('side').classList.remove('show');
+  }
+  addEventListener('hashchange', route); route();
 
   addEventListener('claude:export', e => {
     if (!state.R) return;
